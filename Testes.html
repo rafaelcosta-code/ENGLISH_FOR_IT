@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>English for IT - Cybersecurity Edition</title>
+  <style>
+    /* --- TEMA CIBERSEGURANÇA --- */
+    :root {
+      --neon-green: #00ff41; 
+      --neon-cyan: #00f3ff;
+      --neon-alert: #ff9f00; 
+      --card-bg: rgba(13, 17, 23, 0.85);
+      --bg-dark: #050505;
+      --text-main: #e6e6e6;
+      --text-muted: #a0a0a0;
+    }
+    
+    * { box-sizing: border-box; cursor: default; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: var(--text-main);
+      /* Fundo estático base */
+      background-color: var(--bg-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* --- CANVAS DE FUNDO (ANIMAÇÃO) --- */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1; /* Fica atrás de tudo */
+      /* Imagem de fundo misturada com a animação */
+      background: linear-gradient(rgba(5, 5, 5, 0.9), rgba(5, 5, 5, 0.95)), 
+                  url('https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* --- HEADER --- */
+    header {
+      background: rgba(5, 5, 5, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 255, 65, 0.1);
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    
+    .header-content {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    }
+
+    h1 { 
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 26px; 
+      margin: 0; 
+      color: var(--neon-green);
+      text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+    }
+    
+    nav { display: flex; gap: 20px; }
+    nav a {
+      color: var(--text-muted); 
+      text-decoration: none; 
+      font-weight: 600; 
+      transition: 0.3s;
+      font-family: 'Courier New', monospace;
+      text-transform: uppercase;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    nav a:hover { color: var(--neon-cyan); text-shadow: 0 0 8px var(--neon-cyan); }
+
+    /* --- CONTEÚDO --- */
+    main { padding: 40px 0; }
+
+    .card {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(5px); /* Blur suave no fundo dos cartões */
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--neon-green);
+      opacity: 0.7;
+    }
+
+    h2 { 
+      color: var(--neon-cyan); 
+      font-family: 'Courier New', monospace;
+      border-bottom: 1px dashed rgba(0, 243, 255, 0.3); 
+      padding-bottom: 10px; 
+      letter-spacing: 1px;
+    }
+    
+    h3 { color: #fff; margin-top: 0; font-family: 'Courier New', monospace; }
+    p { color: var(--text-muted); }
+    ul { padding-left: 20px; color: var(--text-muted); }
+    li { margin-bottom: 8px; }
+    strong { color: var(--neon-green); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+
+    /* --- SECÇÃO CURIOSITIES --- */
+    .versus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .versus-card {
+      background: rgba(20, 25, 35, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 20px;
+      transition: transform 0.3s;
+    }
+    
+    .versus-card:hover {
+        border-color: var(--neon-cyan);
+        transform: translateY(-2px);
+    }
+
+    .versus-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+    .versus-header h3 { color: var(--neon-cyan); margin: 0; font-size: 18px; }
+
+    .pros-cons { display: flex; gap: 15px; font-size: 13px; }
+    .col { flex: 1; }
+    
+    .col-title { 
+      font-weight: bold; 
+      display: block; 
+      margin-bottom: 12px; 
+      font-family: 'Courier New', monospace;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .t-green { color: var(--neon-green); }
+    .t-orange { color: var(--neon-alert); }
+
+    .pc-list { list-style: none; padding: 0; margin: 0; }
+    .pc-list li { position: relative; padding-left: 20px; margin-bottom: 8px; color: #ccc; }
+    
+    .pc-list li.plus::before { content: '+'; position: absolute; left: 0; color: var(--neon-green); font-weight:bold; font-size:14px; }
+    .pc-list li.minus::before { content: '-'; position: absolute; left: 0; color: var(--neon-alert); font-weight:bold; font-size:14px; }
+
+    /* --- GLOSSARY GRID --- */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+
+    .term {
+      background: rgba(20, 25, 35, 0.6);
+      padding: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0, 255, 65, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .term:hover {
+      transform: translateY(-3px);
+      background: rgba(20, 25, 35, 1);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+    }
+
+    .term .icon {
+      font-size: 22px;
+      min-width: 36px; height: 36px;
+      background: rgba(0, 255, 65, 0.05);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 4px;
+      color: var(--neon-green);
+    }
+
+    .term-info strong { display: block; color: #fff; font-family: 'Courier New', monospace; font-size: 14px; }
+    .term-info span { font-size: 10px; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* --- MODAL --- */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      background: #0f1219;
+      width: 100%;
+      max-width: 600px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--neon-green);
+      box-shadow: 0 0 40px rgba(0, 255, 65, 0.15);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-img-container {
+      width: 100%; height: 250px; background: #000; overflow: hidden;
+      border-bottom: 1px solid var(--neon-green);
+    }
+
+    .modal-img-container img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; }
+
+    .modal-body { padding: 24px; }
+    .modal-title { font-family: 'Courier New', monospace; font-size: 24px; margin: 0 0 10px; color: var(--neon-green); }
+    .modal-text { color: #ccc; font-size: 16px; line-height: 1.6; }
+
+    .close-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: rgba(0,0,0,0.7);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      width: 32px; height: 32px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      transition: 0.2s;
+    }
+    .close-btn:hover { background: var(--neon-green); color: #000; }
+
+    footer { text-align: center; padding: 30px; color: var(--text-muted); font-size: 12px; font-family: 'Courier New', monospace; }
+  </style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <header>
+    <div class="container header-content">
+      <h1>English_for_IT</h1>
+      <nav>
+        <a href="#intro">About</a>
+        <a href="#components">Components</a>
+        <a href="#curiosities">Curiosities</a>
+        <a href="#glossary">Glossary</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section id="intro" class="card">
+      <h2>> System_Analysis: Computers</h2>
+      <div style="margin-bottom: 20px;">
+        <h3>What are computers?</h3>
+        <p>Computers are electronic devices that receive, process, store, and output data. From incorporated microchips to massive servers defending global networks, they are the foundation of modern infrastructure.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>How do they work?</h3>
+          <p>The cycle is constant: <strong>Fetch</strong> instruction, <strong>Decode</strong> logic, <strong>Execute</strong> task, and <strong>Store</strong> result. The CPU organizes this millions of times per second.</p>
+        </div>
+        <div>
+          <h3>Critical Component?</h3>
+          <p>The <strong>CPU</strong> is the brain. However, in cybersecurity, <strong>Storage</strong> (Logs) and <strong>Network Interfaces</strong> are equally critical for monitoring and defense.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="components" class="card">
+      <h2>> Hardware_&_Software</h2>
+      <div class="grid-2">
+        <div>
+          <h3>[Hardware]</h3>
+          <ul>
+            <li><strong>CPU</strong> — The central processor.</li>
+            <li><strong>RAM</strong> — Volatile memory (data vanishes without power).</li>
+            <li><strong>Storage</strong> — Encrypted permanent data retention.</li>
+            <li><strong>Motherboard</strong> — The circuit connecting all nodes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>[Software]</h3>
+          <ul>
+            <li><strong>OS</strong> — The platform (Linux, Windows, macOS).</li>
+            <li><strong>Firewall</strong> — Software blocking unauthorized access.</li>
+            <li><strong>Drivers</strong> — Interfaces for hardware communication.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="curiosities" class="card">
+      <h2>> Tech_Curiosities: Pros & Cons</h2>
+      <p style="margin-bottom:20px">Comparative analysis of technology standards.</p>
+      
+      <div class="versus-grid">
+        
+        <div class="versus-card">
+          <div class="versus-header">
+            <h3>Storage: SSD vs HDD</h3>
+          </div>
+          <div class="pros-cons">
+            <div class="col">
+              <span class="col-title t-green">SSD (Solid State)</span>
+              <ul class="pc-list">
+                <li class="plus">Extremely fast speed</li>
+                <li class="plus">Silent & Durable</li>
+                <li class="minus">Expensive per GB</li> 
+              </ul>
+            </div>
+            <div class="col">
+              <span class="col-title t-orange">HDD (Hard Disk)</span>
+              <ul class="pc-list">
+                <li class="plus">Very Low Cost</li> 
+                <li class="plus">Huge Capacity</li>
+                <li class="minus">Slow & Noisy</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="versus-card">
+          <div class="versus-header">
+            <h3>Laptop vs Desktop</h3>
+          </div>
+          <div class="pros-cons">
+            <div class="col">
+              <span class="col-title t-green">Laptop (+)</span>
+              <ul class="pc-list">
+                <li class="plus">Portable (mobility is key)</li>
+                <li class="plus">Built-in screen & input</li>
+                <li class="minus">Hard to upgrade components</li> 
+              </ul>
+            </div>
+            <div class="col">
+              <span class="col-title t-orange">Desktop (-)</span>
+              <ul class="pc-list">
+                <li class="plus">Superior performance/price</li> 
+                <li class="plus">Easy to repair & upgrade</li>
+                <li class="minus">Zero portability</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="versus-card">
+          <div class="versus-header">
+            <h3>More RAM (16GB+)</h3>
+          </div>
+          <div class="pros-cons">
+            <div class="col">
+              <span class="col-title t-green">Pros (+)</span>
+              <ul class="pc-list">
+                <li class="plus">Better Multitasking</li>
+                <li class="plus">Smoother Gaming</li>
+                <li class="plus">More browser tabs</li>
+              </ul>
+            </div>
+            <div class="col">
+              <span class="col-title t-orange">Cons (-)</span>
+              <ul class="pc-list">
+                <li class="minus">Higher Cost</li>
+                <li class="minus">Unused RAM is wasted</li>
+                <li class="minus">More battery drain</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="versus-card">
+          <div class="versus-header">
+            <h3>Ethernet vs Wi-Fi</h3>
+          </div>
+          <div class="pros-cons">
+            <div class="col">
+              <span class="col-title t-green">Ethernet (Cable)</span>
+              <ul class="pc-list">
+                <li class="plus">Max Speed & Stability</li>
+                <li class="plus">Harder to hack</li>
+                <li class="minus">Not portable</li>
+              </ul>
+            </div>
+            <div class="col">
+              <span class="col-title t-orange">Wi-Fi (Wireless)</span>
+              <ul class="pc-list">
+                <li class="plus">Freedom of movement</li>
+                <li class="minus">Signal interference</li>
+                <li class="minus">Easier to intercept</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="glossary">
+      <h2 style="color:#fff; margin-bottom:20px; font-family:'Courier New', monospace;">> Glossary_DB <span style="font-size:14px; color:var(--neon-green); font-weight:normal; margin-left:10px"></span></h2>
+      
+      <div class="glossary-grid">
+        
+        <div class="term" data-title="CPU" data-desc="Central Processing Unit. The 'brain' that executes instructions. High CPU usage can indicate malware mining cryptocurrency." data-img="https://images.unsplash.com/photo-1555616635-640b71bd185f?fit=crop&w=600&q=80">
+          <div class="icon">🧠</div><div class="term-info"><strong>CPU</strong><span>Hardware</span></div>
+        </div>
+
+        <div class="term" data-title="RAM" data-desc="Random Access Memory. Fast, temporary memory for active tasks. Data in RAM is lost when power is cut (volatile)." data-img="https://images.unsplash.com/photo-1562976540-1502c2145186?fit=crop&w=600&q=80">
+          <div class="icon">⚡</div><div class="term-info"><strong>RAM</strong><span>Memory</span></div>
+        </div>
+
+        <div class="term" data-title="SSD / HDD" data-desc="Storage drives (Solid State or Hard Disk). Used for long-term data retention. SSDs are faster and more durable." data-img="https://images.unsplash.com/photo-1597852074816-d933c7d2b988?fit=crop&w=600&q=80">
+          <div class="icon">💾</div><div class="term-info"><strong>Storage</strong><span>Hardware</span></div>
+        </div>
+
+        <div class="term" data-title="Motherboard" data-desc="The main circuit board that connects the CPU, memory, and peripherals. It houses the BIOS/UEFI firmware." data-img="https://images.unsplash.com/photo-1518770660439-4636190af475?fit=crop&w=600&q=80">
+          <div class="icon">🔌</div><div class="term-info"><strong>Motherboard</strong><span>Hardware</span></div>
+        </div>
+
+        <div class="term" data-title="GPU" data-desc="Graphics Processing Unit. Renders images and video. Also used for breaking passwords (hashing) due to parallel power." data-img="https://images.unsplash.com/photo-1591488320449-011701bb6704?fit=crop&w=600&q=80">
+          <div class="icon">🎮</div><div class="term-info"><strong>GPU</strong><span>Graphics</span></div>
+        </div>
+
+        <div class="term" data-title="PSU" data-desc="Power Supply Unit. Converts AC outlet power to DC power for computer components. A failing PSU can cause random reboots." data-img="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?fit=crop&w=600&q=80">
+          <div class="icon">🔋</div><div class="term-info"><strong>PSU</strong><span>Power</span></div>
+        </div>
+
+        <div class="term" data-title="Operating System" data-desc="System software (Windows, Linux, macOS) that manages hardware and software. Keeping it updated is critical for security." data-img="https://images.unsplash.com/photo-1629654297299-c8506221ca97?fit=crop&w=600&q=80">
+          <div class="icon">🧩</div><div class="term-info"><strong>OS</strong><span>Software</span></div>
+        </div>
+
+        <div class="term" data-title="Firewall" data-desc="Security system that monitors and filters network traffic based on rules. It blocks hackers from entering a network." data-img="https://images.unsplash.com/photo-1563986768609-322da13575f3?fit=crop&w=600&q=80">
+          <div class="icon">🛡️</div><div class="term-info"><strong>Firewall</strong><span>Security</span></div>
+        </div>
+
+        <div class="term" data-title="Router" data-desc="Device that forwards data packets between networks (like your home and the Internet). It often assigns IP addresses." data-img="https://images.unsplash.com/photo-1544197150-b99a580bbcbf?fit=crop&w=600&q=80">
+          <div class="icon">🌐</div><div class="term-info"><strong>Router</strong><span>Network</span></div>
+        </div>
+
+        <div class="term" data-title="Server" data-desc="A powerful computer that provides services (hosting websites, storing files) to other computers (clients)." data-img="https://images.unsplash.com/photo-1558494949-ef526b004297?fit=crop&w=600&q=80">
+          <div class="icon">🖥️</div><div class="term-info"><strong>Server</strong><span>Infra</span></div>
+        </div>
+
+        <div class="term" data-title="Cloud Computing" data-desc="Delivery of computing services over the internet. Instead of owning a server, you rent one from Amazon or Microsoft." data-img="https://images.unsplash.com/photo-1451187580459-43490279c0fa?fit=crop&w=600&q=80">
+          <div class="icon">☁️</div><div class="term-info"><strong>Cloud</strong><span>Service</span></div>
+        </div>
+
+        <div class="term" data-title="IP Address" data-desc="Internet Protocol Address. A unique number assigned to every device on a network (e.g., 192.168.1.1) to identify it." data-img="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?fit=crop&w=600&q=80">
+          <div class="icon">📍</div><div class="term-info"><strong>IP Addr</strong><span>Network</span></div>
+        </div>
+
+        <div class="term" data-title="VPN" data-desc="Virtual Private Network. Encrypts your internet connection, hiding your IP address and location for privacy." data-img="https://images.unsplash.com/photo-1563013544-824ae1b704d3?fit=crop&w=600&q=80">
+          <div class="icon">🕵️</div><div class="term-info"><strong>VPN</strong><span>Privacy</span></div>
+        </div>
+
+        <div class="term" data-title="Malware" data-desc="Malicious Software. Includes viruses, ransomware, and spyware designed to cause damage to a computer or network." data-img="https://images.unsplash.com/photo-1510511459019-5dda7724fd87?fit=crop&w=600&q=80">
+          <div class="icon">🦠</div><div class="term-info"><strong>Malware</strong><span>Threat</span></div>
+        </div>
+
+        <div class="term" data-title="Phishing" data-desc="A cyber attack using fake emails to trick people into revealing passwords or credit card numbers." data-img="https://images.unsplash.com/photo-1563986768494-4dee46a38531?fit=crop&w=600&q=80">
+          <div class="icon">🎣</div><div class="term-info"><strong>Phishing</strong><span>Attack</span></div>
+        </div>
+
+        <div class="term" data-title="Encryption" data-desc="Encoding data so only authorized parties can understand it. Essential for protecting passwords and banking." data-img="https://images.unsplash.com/photo-1509228468518-180dd4864904?fit=crop&w=600&q=80">
+          <div class="icon">🔑</div><div class="term-info"><strong>Encryption</strong><span>Security</span></div>
+        </div>
+
+        <div class="term" data-title="Database" data-desc="An organized collection of structured data. SQL is the language often used to manage databases." data-img="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?fit=crop&w=600&q=80">
+          <div class="icon">🗄️</div><div class="term-info"><strong>Database</strong><span>Data</span></div>
+        </div>
+
+        <div class="term" data-title="HTML" data-desc="HyperText Markup Language. The standard code used to create pages on the World Wide Web." data-img="https://images.unsplash.com/photo-1621839673705-6617adf9e890?fit=crop&w=600&q=80">
+          <div class="icon">📜</div><div class="term-info"><strong>HTML</strong><span>Coding</span></div>
+        </div>
+
+        <div class="term" data-title="Web Browser" data-desc="Application used to access the internet (e.g., Chrome, Firefox). It translates HTML code into visual pages." data-img="https://images.unsplash.com/photo-1531297461136-82lw9b0009?fit=crop&w=600&q=80">
+          <div class="icon">🌍</div><div class="term-info"><strong>Browser</strong><span>App</span></div>
+        </div>
+
+        <div class="term" data-title="Algorithm" data-desc="A set of rules or instructions given to a computer to help it solve a problem or perform a task." data-img="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?fit=crop&w=600&q=80">
+          <div class="icon">🔢</div><div class="term-info"><strong>Algorithm</strong><span>Logic</span></div>
+        </div>
+
+        <div class="term" data-title="Software Bug" data-desc="An error, flaw, or fault in a computer program that causes it to produce an incorrect result or crash." data-img="https://images.unsplash.com/photo-1504384308090-c54be3855463?fit=crop&w=600&q=80">
+          <div class="icon">🐞</div><div class="term-info"><strong>Bug</strong><span>Error</span></div>
+        </div>
+
+        <div class="term" data-title="2FA (Two-Factor)" data-desc="Two-Factor Authentication. Requires a second form of identification (like a phone code) to log in." data-img="https://images.unsplash.com/photo-1614064641938-3bcee52942c9?fit=crop&w=600&q=80">
+          <div class="icon">📱</div><div class="term-info"><strong>2FA</strong><span>Security</span></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p> Rafael Costa & Raul Ribeiro <br>
+  </footer>
+
+  <div class="modal-overlay" id="glossaryModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <div class="modal-img-container">
+        <img src="" alt="Component Image" id="modalImg">
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-title" id="modalTitle">Title</h3>
+        <p class="modal-text" id="modalDesc">Description goes here.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === SCRIPT ANIMAÇÃO DE FUNDO (NETWORK NODES) ===
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let particlesArray;
+
+    // Configuração do Canvas
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Redimensionar se a janela mudar
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+    });
+
+    // Classe de Partícula
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2;
+        this.speedX = (Math.random() * 0.5) - 0.25; // Velocidade muito lenta
+        this.speedY = (Math.random() * 0.5) - 0.25;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        // Rebater nas bordas
+        if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+        if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+      }
+      draw() {
+        ctx.fillStyle = 'rgba(0, 255, 65, 0.3)'; // Verde transparente
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particlesArray = [];
+      const numberOfParticles = (canvas.width * canvas.height) / 15000; // Densidade
+      for (let i = 0; i < numberOfParticles; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particlesArray.length; i++) {
+        particlesArray[i].update();
+        particlesArray[i].draw();
+        // Desenhar linhas entre pontos próximos
+        for (let j = i; j < particlesArray.length; j++) {
+          const dx = particlesArray[i].x - particlesArray[j].x;
+          const dy = particlesArray[i].y - particlesArray[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < 100) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 255, 65, ${0.1 - distance/1000})`; // Linha muito subtil
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+            ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    initParticles();
+    animateParticles();
+
+    // === SCRIPT DO MODAL ===
+    const modal = document.getElementById('glossaryModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+
+    document.querySelectorAll('.term').forEach(item => {
+      item.addEventListener('click', () => {
+        const title = item.getAttribute('data-title');
+        const desc = item.getAttribute('data-desc');
+        const img = item.getAttribute('data-img');
+
+        modalTitle.textContent = title;
+        modalDesc.textContent = desc;
+        modalImg.src = img;
+        modal.style.display = 'flex';
+      });
+    });
+
+    function closeModal() {
+      if(modal) modal.style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      if (event.target == modal) { closeModal(); }
+    }
+  </script>
+</body>
+</html>
